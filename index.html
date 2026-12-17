@@ -160,10 +160,10 @@ textarea { resize: vertical; min-height: 150px; font-size: 14px; line-height: 1.
 #container.centerFew { grid-template-columns:repeat(var(--cols),minmax(0,400px)); }
 .item { width:100%; height:140px; background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.25); overflow:hidden; position:relative; }
 .scrollInner { position:absolute; top:0; left:0; width:100%; }
-.scrollItem { height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; white-space:nowrap; font-weight:700; }
+.scrollItem { height:136px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; white-space:nowrap; font-weight:700; }
 .scrollItem .l1 { font-size:30px; }
-.scrollItem .l2 { font-size:30px; }
-.scrollItem .l3 { font-size:20px; }
+.scrollItem .l2 { font-size:40px; }
+.scrollItem .l3 { font-size:24px; }
 .item.bigMode { position:fixed; top:50%; left:50%; width:400px; transform:translate(-50%,-50%) scale(2.3); z-index:550; background:#141a2b; }
 .item.spinning { border-color:#ccc; color:#fff; }
 .item.won { border-color:currentColor; box-shadow:0 0 6px currentColor, 0 0 14px currentColor; }
@@ -276,6 +276,7 @@ hr.sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
 }
 .toggle-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,229,255,0.07); }
 
+#page2 { min-height:calc(100vh + 320px); }
 </style>
 </head>
 <body>
@@ -414,13 +415,17 @@ hr.sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
     </div>
   </div>
 
-  <div style="display:flex;gap:20px;margin-bottom:20px;">
+  <div id="drawInfoRow" style="display:flex;gap:40px;margin-bottom:20px;">
     <div style="flex:1;min-width:0;">
       <div style="font-size:15px;color:#aaa;letter-spacing:2px;">當前獎項</div>
       <div style="font-size:48px;color:var(--gold);font-weight:bold;" id="currentAwardName">-</div>
     </div>
     <div style="text-align:right;">
-      <div style="font-size:15px;color:#aaa;letter-spacing:2px;">剩餘名額</div>
+      <div style="font-size:15px;color:#aaa;letter-spacing:2px;">TOTAL</div>
+      <div style="font-family:var(--mono);font-size:52px;color:var(--cyan);" id="currentTotal">-</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:15px;color:#aaa;letter-spacing:2px;">REMAINING</div>
       <div style="font-family:var(--mono);font-size:52px;color:var(--cyan);" id="currentRemaining">-</div>
     </div>
   </div>
@@ -938,6 +943,7 @@ function selectAwardTab(i) {
   const avail = getAvailableParticipants().length;
   document.getElementById('currentAwardName').textContent = a.name;
   document.getElementById('currentRemaining').textContent = a.remaining;
+  document.getElementById('currentTotal').textContent = (proj.participants || []).length;
   document.getElementById('drawSubtitle').textContent = `可抽人數：${avail} ／ ${a.mode === 'all' ? '一次全抽' : '逐一抽選'}`;
   setLever(a.remaining > 0 && avail > 0);
   document.getElementById('drawMsg').textContent = a.remaining <= 0 ? '✓ 此獎項已全數抽完' : '';
@@ -994,6 +1000,9 @@ async function runDraw() {
   setLever(false);
   document.getElementById('awardTabs').disabled = true;
   document.getElementById('clearSection').style.display = 'none';
+  // 捲到「當前獎項」那一列（扣掉上方選單高度）
+  const top = document.getElementById('drawInfoRow').getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: top - document.querySelector('nav').offsetHeight - 12, behavior: 'smooth' });
   const box = document.getElementById('container');
   const spin = document.getElementById('spinAudio');
   const drawCount = award.mode === 'all' ? Math.min(award.remaining, avail.length) : 1;
