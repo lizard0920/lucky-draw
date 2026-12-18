@@ -277,6 +277,19 @@ hr.sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
 .toggle-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,229,255,0.07); }
 
 #page2 { min-height:calc(100vh + 320px); }
+
+/* 抽完的方格：尺寸、字體與中獎清單一致 */
+#container { display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; gap:10px;
+  position:relative; left:50%; width:min(1300px, calc(100vw - 80px)); margin-left:calc(min(1300px, 100vw - 80px) / -2); }
+#container.centerFew { display:flex; }
+.item:not(.bigMode) { width:calc((100% - 30px) / 4); height:calc((100vh - 270px) / 5); min-height:100px;
+  background:rgba(0,0,0,.4); border:1px solid currentColor; border-radius:4px; box-shadow:0 0 12px currentColor; }
+.item:not(.bigMode) .scrollItem { height:100%; line-height:1.15; }
+.item:not(.bigMode) .scrollItem .l1 { font-size:max(18px,2.6vh); }
+.item:not(.bigMode) .scrollItem .l2 { font-size:max(26px,4.4vh); }
+.item:not(.bigMode) .scrollItem .l3 { font-size:max(16px,2.4vh); }
+body.focusing #listBtnWrap { opacity:.15; filter:grayscale(1); }
+#listBtnWrap { transition:opacity .4s, filter .4s; }
 </style>
 </head>
 <body>
@@ -433,7 +446,7 @@ hr.sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
   <div id="drawMsg" style="text-align:center;margin-bottom:16px;font-size:16px;color:#bbb;"></div>
   <div id="container"></div>
   <video id="bgmAudio" loop></video>
-  <div style="text-align:center;margin-top:24px;">
+  <div id="listBtnWrap" style="text-align:center;margin-top:24px;">
     <button class="btn btn-gold" onclick="showCurrentAwardList()">📋 顯示此獎項所有中獎人清單</button>
   </div>
 
@@ -943,7 +956,7 @@ function selectAwardTab(i) {
   const avail = getAvailableParticipants().length;
   document.getElementById('currentAwardName').textContent = a.name;
   document.getElementById('currentRemaining').textContent = a.remaining;
-  document.getElementById('currentTotal').textContent = (proj.participants || []).length;
+  document.getElementById('currentTotal').textContent = avail;
   document.getElementById('drawSubtitle').textContent = `可抽人數：${avail} ／ ${a.mode === 'all' ? '一次全抽' : '逐一抽選'}`;
   setLever(a.remaining > 0 && avail > 0);
   document.getElementById('drawMsg').textContent = a.remaining <= 0 ? '✓ 此獎項已全數抽完' : '';
@@ -1032,6 +1045,12 @@ async function runDraw() {
     item.appendChild(inner);
     box.appendChild(item);
     document.body.classList.add('focusing');
+    // 放大的轉動格只佔「獎項資訊列」下方的空間，不蓋住獎項名稱和人數
+    const y0 = document.querySelector('nav').offsetHeight + 12 + document.getElementById('drawInfoRow').offsetHeight + 12;
+    const half = window.innerHeight / 2 - y0;   // 螢幕正中央到資訊列下緣的距離
+    const sc = Math.max(1, Math.min(2.3, (half * 2 - 10) / 140, (window.innerWidth - 60) / 400));
+    item.style.top = '50%';
+    item.style.transform = `translate(-50%,-50%) scale(${sc})`;
 
     spin.currentTime = 0;
     spin.play().catch(() => {});
@@ -1056,6 +1075,7 @@ async function runDraw() {
     award.remaining--;
     persist();
     document.getElementById('currentRemaining').textContent = award.remaining;
+    document.getElementById('currentTotal').textContent = getAvailableParticipants().length;
 
     item.classList.remove('spinning');
     item.classList.add('won', 'flash');
@@ -1063,7 +1083,10 @@ async function runDraw() {
     celebrate(award);
     if (!flashMs) item.classList.remove('flash');
     await sleep(flashMs);
+    item.style.removeProperty('top');
+    item.style.removeProperty('transform');
     item.classList.remove('bigMode', 'flash');
+    item.replaceChildren(partsHtml(raw));
     document.body.classList.remove('focusing');
     if (d < drawCount - 1) await sleep(gapMs);
   }
