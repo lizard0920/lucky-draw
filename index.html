@@ -290,6 +290,10 @@ hr.sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
 .item:not(.bigMode) .scrollItem .l3 { font-size:max(16px,2.4vh); }
 body.focusing #listBtnWrap { opacity:.15; filter:grayscale(1); }
 #listBtnWrap { transition:opacity .4s, filter .4s; }
+.item.bigMode { overflow:visible; }
+.reelClip { position:absolute; left:0; right:0; top:-136px; height:408px; overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.28) 0, rgba(0,0,0,.28) 136px, #000 136px, #000 272px, rgba(0,0,0,.28) 272px);
+          mask-image:linear-gradient(to bottom, rgba(0,0,0,.28) 0, rgba(0,0,0,.28) 136px, #000 136px, #000 272px, rgba(0,0,0,.28) 272px); }
 </style>
 </head>
 <body>
@@ -1041,8 +1045,13 @@ async function runDraw() {
     let others = shuffleArr(pool.filter(p => p !== raw));
     if (!others.length) others = [raw];
     const reel = Array.from({ length: steps }, (_, k) => others[k % others.length]);
-    [...reel, raw].forEach(p => inner.appendChild(partsHtml(p)));
-    item.appendChild(inner);
+    [...reel, raw, others[0], others[1 % others.length]].forEach(p => inner.appendChild(partsHtml(p)));
+    // 中間固定一格，上下各露出一格半透明的名字，一起滾動
+    const clip = document.createElement('div');
+    clip.className = 'reelClip';
+    inner.style.top = '136px';
+    clip.appendChild(inner);
+    item.appendChild(clip);
     box.appendChild(item);
     document.body.classList.add('focusing');
     // 放大的轉動格只佔「獎項資訊列」下方的空間，不蓋住獎項名稱和人數
