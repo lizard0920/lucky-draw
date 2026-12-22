@@ -1015,6 +1015,7 @@ async function runDraw() {
 
   isDrawing = true;
   setLever(false);
+  document.getElementById('startBtn').style.visibility = 'hidden';
   document.getElementById('awardTabs').disabled = true;
   document.getElementById('clearSection').style.display = 'none';
   // 捲到「當前獎項」那一列（扣掉上方選單高度）
@@ -1103,6 +1104,7 @@ async function runDraw() {
   await sleep(1000);
   stopBgm();
   isDrawing = false;
+  document.getElementById('startBtn').style.visibility = '';
   document.getElementById('awardTabs').disabled = false;
   document.getElementById('clearSection').style.display = 'block';
   renderAwardTabs();
