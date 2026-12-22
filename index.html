@@ -187,6 +187,9 @@ body.focusing .item:not(.bigMode) { opacity:.15; filter:grayscale(1); }
   overflow-y: auto;
 }
 #congratsModal.open { display: flex; }
+/* 上下用 auto 邊界置中；內容太多時仍可從頂端捲動 */
+#congratsModal .congrats-title { margin-top:auto; }
+#congratsModal #congratsClose { margin-bottom:auto; flex-shrink:0; }
 
 .congrats-title {
   font-size: 32px; font-weight: 300; letter-spacing: 4px;
@@ -1105,7 +1108,8 @@ async function runDraw() {
   document.getElementById('clearSection').style.display = 'block';
   renderAwardTabs();
   selectAwardTab(currentAwardIdx);
-  showCongratsModal(award.name);
+  // 逐一抽選：全部抽完才顯示恭喜畫面，沒抽完就停在抽獎頁
+  if (award.mode === 'all' || award.remaining <= 0) showCongratsModal(award.name);
 }
 
 function isConfettiOn(award) {
