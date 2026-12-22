@@ -379,7 +379,7 @@ body.focusing #listBtnWrap { opacity:.15; filter:grayscale(1); }
             <option value="">— 不播放 —</option>
           </select>
         </div>
-        <div style="font-size:13px;color:#bbb;margin-bottom:8px;">可選資料夾內的音樂，或另外上傳（上傳的檔案重開網頁後要再上傳一次）</div>
+        <div style="font-size:13px;color:#bbb;margin-bottom:8px;">先上傳音樂檔，再從下拉選單選取（上傳的檔案重開網頁後要再上傳一次）</div>
         <label>上傳音樂檔（可多選）</label>
         <input type="file" id="bgmUpload" accept="audio/*" multiple onchange="handleBgmUpload(event)" style="font-size:13px;color:#ccc;padding:6px 0;">
 
@@ -555,11 +555,7 @@ function handleBgmUpload(event) {
   event.target.value = ''; // allow re-upload same file
 }
 
-const FOLDER_BGM = {
-  'bgm1.mp3':'稍快節奏','bgm2.mp3':'更快節奏','bgm3.mp3':'快快節奏','bgm4.mp3':'懸疑刺激','bgm5.mp3':'大獎來了',
-  'bgm6.mp3':'熱鬧抽獎1','bgm7.mp3':'熱鬧抽獎2','bgm8.mp3':'熱鬧抽獎3','bgm9.mp3':'熱鬧抽獎4',
-  'bgm10.mp3':'番外抽獎','木蘭.mp4':'老祖宗'
-};
+const FOLDER_BGM = {};
 function refreshBgmSelects() {
   const names = [...new Set([...Object.keys(FOLDER_BGM), ...Object.keys(bgmFiles).sort()])];
   ['newAwardBgm','editAwardBgm'].forEach(id => {
